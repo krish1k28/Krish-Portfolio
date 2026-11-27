@@ -7,7 +7,7 @@
 <meta name="description" content="Portfolio of Devansh Nayak (Krish), a Roblox game developer from Odisha, India.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
    === DESIGN TOKENS (edit these to restyle the whole site) ===
@@ -147,7 +147,10 @@ header.nav { position: sticky; top: 0; z-index: 50; background: color-mix(in srg
 .card { position: relative; }
 .card-actions .btn { position: relative; z-index: 2; }
 
-.empty { padding: 2rem; border: 1.5px dashed var(--line); border-radius: var(--radius); color: var(--muted); grid-column: 1 / -1; }
+.empty { grid-column: 1 / -1; display: grid; justify-items: center; text-align: center; gap: .4rem; padding: 3.5rem 1.5rem; border: 2px dashed var(--line); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--surface) 60%, transparent); color: var(--muted); }
+.empty svg { width: 60px; height: 60px; color: var(--accent); margin-bottom: .5rem; }
+.empty h3 { color: var(--ink); }
+.empty p { margin: 0 auto; }
 
 /* Modal */
 dialog { width: min(92vw, 720px); max-height: 90vh; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .5); overflow: auto; }
@@ -208,6 +211,61 @@ header.nav, main, footer { position: relative; z-index: 1; }
 .btn { transition: transform .2s, box-shadow .2s, background .2s, color .2s; }
 .btn.ghost:hover { background: var(--accent); color: var(--accent-ink); }
 
+/* =====================================================================
+   === POLISH & PERFORMANCE ===
+   ===================================================================== */
+:root { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+/* Skip rendering work for sections that are off-screen */
+section:not(.hero) { content-visibility: auto; contain-intrinsic-size: auto 500px; }
+/* Reading-progress bar */
+#progress { position: fixed; inset: 0 0 auto 0; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; z-index: 60; }
+/* Slow ambient glow behind the page (transform-only animation = cheap) */
+.bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.bg::before, .bg::after { content: ""; position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; background: radial-gradient(closest-side, var(--accent-soft), transparent); opacity: .75; will-change: transform; animation: drift 28s ease-in-out infinite alternate; }
+.bg::before { top: -25vmax; left: -15vmax; }
+.bg::after { bottom: -30vmax; right: -20vmax; animation-delay: -14s; }
+@keyframes drift { to { transform: translate3d(8vmax, 6vmax, 0); } }
+header.nav { transition: box-shadow .3s; }
+header.nav.scrolled { box-shadow: var(--shadow); }
+.btn:active, .pill:active { transform: scale(.97); }
+.hero-meta { margin-top: 1.5rem; }
+.reveal.in .stat { animation: rise .6s backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+.skill { animation-delay: calc(var(--i, 0) * 35ms); }
+#toTop { position: fixed; right: 1.25rem; bottom: 1.25rem; width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 1.2rem; cursor: pointer; box-shadow: var(--shadow); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; z-index: 40; }
+#toTop.show { opacity: 1; transform: none; pointer-events: auto; }
+@media (max-width: 800px) { .bg::before, .bg::after { animation: none; } }
+
+/* =====================================================================
+   === EXTRA CURSOR & HOVER EFFECTS ===
+   ===================================================================== */
+/* Custom cursor: a dot plus a trailing ring (JS adds the elements; the real cursor stays visible) */
+.cursor-ring, .cursor-dot { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 300; opacity: 0; transition: opacity .3s, scale .25s cubic-bezier(.2, .7, .2, 1), background .2s; }
+.cursor-ring { width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 1.5px solid var(--accent); border-radius: 50%; will-change: transform; }
+.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--accent); will-change: transform; }
+.cursor-ring.on, .cursor-dot.on { opacity: 1; }
+.cursor-ring.hover { scale: 1.7; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.cursor-dot.hover { scale: 0; }
+.cursor-ring.down { scale: .8; }
+.cursor-ring.text, .cursor-dot.text { opacity: 0; }
+/* Buttons: light sweep on hover + click ripple */
+.btn { position: relative; overflow: hidden; }
+.btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%); transform: translateX(-120%); }
+.btn:hover::after { transform: translateX(120%); transition: transform .6s; }
+.ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .25; pointer-events: none; transform: scale(0); animation: ripple .6s ease-out forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+/* Nav links: underline slides in */
+@media (min-width: 761px) {
+  .nav-links a { background: linear-gradient(var(--accent), var(--accent)) left bottom / 0 2px no-repeat; transition: background-size .3s, color .2s; }
+  .nav-links a:hover, .nav-links a.active { background-size: 100% 2px; border-color: transparent; }
+}
+/* Stat cards tilt toward the pointer */
+.stat:hover { transform: perspective(600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px); }
+input:hover, textarea:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+#toTop:hover { transform: translateY(-3px); border-color: var(--accent); }
+.bg { transition: transform .6s ease-out; }
+
 /* Scroll reveal (applied by JS) */
 .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s, transform .6s; }
 .reveal.in { opacity: 1; transform: none; }
@@ -216,6 +274,8 @@ header.nav, main, footer { position: relative; z-index: 1; }
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+<div class="bg" aria-hidden="true"></div>
 
 <!-- === NAVIGATION === (links are generated from PORTFOLIO_DATA.nav) -->
 <header class="nav">
@@ -237,6 +297,7 @@ header.nav, main, footer { position: relative; z-index: 1; }
         <div class="badge hero-load"><span class="dot"></span><span id="availability"></span></div>
         <h1 class="hero-load" id="headline"></h1>
         <p class="lead hero-load" id="valueProp"></p>
+        <div class="chips hero-meta hero-load" id="heroMeta"></div>
         <div class="cta-row hero-load" id="heroCtas"></div>
       </div>
     </div>
@@ -298,6 +359,7 @@ header.nav, main, footer { position: relative; z-index: 1; }
   <div class="modal-body" id="mBody"></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button id="toTop" type="button" aria-label="Back to top">↑</button>
 
 <script>
 /* =====================================================================
@@ -326,7 +388,8 @@ const PORTFOLIO_DATA = {
     headline: "Hi, I'm Devansh, a Roblox game developer.",
     valueProp: "Also known as Krish. I build Roblox games and write code in Lua, Python, JavaScript, HTML and CSS.",
     primaryCta: { label: "View Projects", href: "#projects" },
-    secondaryCta: { label: "Contact Me", href: "#contact" }   // or { label: "Resume", href: "resume.pdf" }
+    secondaryCta: { label: "Contact Me", href: "#contact" },   // or { label: "Resume", href: "resume.pdf" }
+    chips: ["Based in Odisha, India", "4 years of experience"]
   },
 
   /* --- ABOUT --- */
@@ -348,10 +411,13 @@ const PORTFOLIO_DATA = {
     { name: "HTML", category: "Frontend" },
     { name: "CSS", category: "Frontend" },
     { name: "JavaScript", category: "Frontend" },
+    { name: "TypeScript", category: "Frontend" },
     { name: "Lua / Luau", category: "Backend & Tools" },
     { name: "Python", category: "Backend & Tools" },
     { name: "Roblox Studio", category: "Backend & Tools" },
     { name: "Git & GitHub", category: "Backend & Tools" },
+    { name: "SQL", category: "Backend & Tools" },
+    { name: "DataStores & networking", category: "Backend & Tools" },
     { name: "Game systems & scripting", category: "Backend & Tools" },
     { name: "Game UI design", category: "Design" },
     { name: "Level & world building", category: "Design" }
@@ -362,6 +428,7 @@ const PORTFOLIO_DATA = {
      Add "image": "path.jpg" to a project to use a screenshot instead of the banner. */
   projectCategories: ["All", "Web Apps", "UI/Design", "Open Source"],
   projects: [],   // Empty for now. Copy the example below into this array to add a project.
+  projectsEmpty: { title: "No projects yet", text: "I'm between projects right now. New Roblox games and tools will appear here when they're ready." },
   /* Example:
     {
       title: "My Game", category: "Web Apps",
@@ -376,7 +443,7 @@ const PORTFOLIO_DATA = {
   contact: {
     intro: "Want to collaborate on a Roblox game or have a question? Send me a message.",
     socials: [
-      { label: "GitHub", href: "https://github.com/krish1k28" },
+      { label: "GitHub", href: " https://github.com/krish1k28" },
       { label: "Discord", href: "https://discord.com/users/1512436493518635012" },
     ]
   }
@@ -422,6 +489,7 @@ function renderHero() {
   $("#headline").textContent = h.headline;
   $("#valueProp").textContent = h.valueProp;
   $("#heroCtas").innerHTML = `<a class="btn" href="${safe(h.primaryCta.href)}">${esc(h.primaryCta.label)}</a><a class="btn ghost" href="${safe(h.secondaryCta.href)}">${esc(h.secondaryCta.label)}</a>`;
+  $("#heroMeta").innerHTML = (h.chips || []).map(c => `<span class="chip">${esc(c)}</span>`).join("");
 }
 
 /* =====================================================================
@@ -429,9 +497,9 @@ function renderHero() {
    ===================================================================== */
 function renderAbout() {
   $("#bio").innerHTML = D.about.bio.map(p => `<p>${esc(p)}</p>`).join("");
-  $("#stats").innerHTML = D.about.stats.map(s => `<div class="stat"><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("");
+  $("#stats").innerHTML = D.about.stats.map((s, i) => { const m = String(s.value).match(/^(\d+)(.*)$/) || []; return `<div class="stat" style="--i:${i}"><b data-to="${m[1] || ""}" data-suffix="${esc(m[2] || "")}">${esc(s.value)}</b><span>${esc(s.label)}</span></div>`; }).join("");
   const draw = cat => {
-    $("#skillList").innerHTML = D.skills.filter(s => cat === "All" || s.category === cat).map(s => `<li class="skill">${esc(s.name)}</li>`).join("");
+    $("#skillList").innerHTML = D.skills.filter(s => cat === "All" || s.category === cat).map((s, i) => `<li class="skill" style="--i:${i}">${esc(s.name)}</li>`).join("");
   };
   filterPills($("#skillFilters"), D.skillCategories, draw);
   draw("All");
@@ -462,7 +530,7 @@ function renderProjects() {
   };
   if (!D.projects.length) {
     $("#projectFilters").hidden = true;
-    $("#projectCards").innerHTML = `<p class="empty">No projects yet. I'm not working on any right now, so check back soon.</p>`;
+    $("#projectCards").innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><h3>${esc(D.projectsEmpty.title)}</h3><p>${esc(D.projectsEmpty.text)}</p></div>`;
     return;
   }
   filterPills($("#projectFilters"), D.projectCategories, draw);
@@ -545,16 +613,41 @@ function initMenu() {
   document.addEventListener("keydown", e => { if (e.key === "Escape" && menu.classList.contains("open")) { set(false); btn.focus(); } });
 }
 
+function countUp() {
+  document.querySelectorAll(".stat b[data-to]").forEach(el => {
+    const to = +el.dataset.to, suf = el.dataset.suffix; if (!to) return;
+    const t0 = performance.now();
+    const step = now => { const p = Math.min((now - t0) / 900, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + suf; if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+
 function initScroll() {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Reveal sections as they enter the viewport
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .08 });
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in"); io.unobserve(e.target);
+    if (e.target.id === "about" && !reduce) countUp();
+  }), { threshold: .08 });
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
-  // Highlight the current section in the nav
+  // Progress bar, nav shadow, back-to-top and nav highlight (one rAF-throttled passive listener)
+  const bar = $("#progress"), top = $("#toTop"), nav = $("header.nav");
   const links = [...document.querySelectorAll(".nav-links a")];
-  const spy = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + (e.target.id === "skills" ? "about" : e.target.id)));
-  }), { rootMargin: "-45% 0px -50% 0px" });
-  ["about", "projects", "contact"].forEach(id => spy.observe(document.getElementById(id)));
+  const ids = D.nav.map(n => n.id); let ticking = false;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    top.classList.toggle("show", scrollY > 600);
+    nav.classList.toggle("scrolled", scrollY > 8);
+    let cur = "";
+    ids.forEach(id => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= innerHeight * .4) cur = id; });
+    links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
+    ticking = false;
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  top.addEventListener("click", () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }));
+  update();
 }
 
 function initModal() {
@@ -568,7 +661,7 @@ function initModal() {
    Runs only on devices with a real mouse, and not when the visitor
    prefers reduced motion. Set MOUSE_EFFECTS.* to false to turn one off.
    ===================================================================== */
-const MOUSE_EFFECTS = { cursorGlow: true, cardSpotlight: true, magneticButtons: true };
+const MOUSE_EFFECTS = { cursorGlow: true, cardSpotlight: true, magneticButtons: true, cursorRing: true, ripple: true, statTilt: true, parallax: true };
 
 function initMouseEffects() {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -601,6 +694,60 @@ function initMouseEffects() {
       });
       b.addEventListener("pointerleave", () => { b.style.translate = ""; });
     });
+  }
+
+  // Custom cursor: dot follows instantly, ring trails behind and grows over clickable things
+  if (MOUSE_EFFECTS.cursorRing) {
+    const ring = document.createElement("div"), dot = document.createElement("div");
+    ring.className = "cursor-ring"; dot.className = "cursor-dot";
+    ring.setAttribute("aria-hidden", "true"); dot.setAttribute("aria-hidden", "true");
+    document.body.append(ring, dot);
+    let tx = 0, ty = 0, rx = 0, ry = 0, raf = 0;
+    const loop = () => { rx += (tx - rx) * .2; ry += (ty - ry) * .2; ring.style.transform = `translate3d(${rx}px,${ry}px,0)`; raf = Math.abs(tx - rx) + Math.abs(ty - ry) > .5 ? requestAnimationFrame(loop) : 0; };
+    addEventListener("pointermove", e => {
+      tx = e.clientX; ty = e.clientY; dot.style.transform = `translate3d(${tx}px,${ty}px,0)`;
+      ring.classList.add("on"); dot.classList.add("on"); if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    document.addEventListener("pointerover", e => {
+      const hot = !!e.target.closest("a, button, .card, .pill, summary, label"), txt = !!e.target.closest("input, textarea");
+      ring.classList.toggle("hover", hot); dot.classList.toggle("hover", hot);
+      ring.classList.toggle("text", txt); dot.classList.toggle("text", txt);
+    });
+    addEventListener("pointerdown", () => ring.classList.add("down"));
+    addEventListener("pointerup", () => ring.classList.remove("down"));
+    document.documentElement.addEventListener("pointerleave", () => { ring.classList.remove("on"); dot.classList.remove("on"); });
+  }
+
+  // Click ripple on every button
+  if (MOUSE_EFFECTS.ripple) {
+    document.addEventListener("pointerdown", e => {
+      const b = e.target.closest(".btn"); if (!b) return;
+      const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2, el = document.createElement("span");
+      el.className = "ripple";
+      el.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+      b.appendChild(el); el.addEventListener("animationend", () => el.remove());
+    });
+  }
+
+  // Stat cards tilt in 3D toward the pointer
+  if (MOUSE_EFFECTS.statTilt) {
+    const box = $("#stats");
+    box.addEventListener("pointermove", e => {
+      const c = e.target.closest(".stat"); if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 12 + "deg");
+      c.style.setProperty("--rx", -((e.clientY - r.top) / r.height - .5) * 12 + "deg");
+    });
+    box.addEventListener("pointerout", e => { const c = e.target.closest(".stat"); if (c) { c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); } });
+  }
+
+  // Background glow drifts slightly opposite to the pointer
+  if (MOUSE_EFFECTS.parallax) {
+    const bg = $(".bg"); let pe = null, pr = 0;
+    addEventListener("pointermove", e => {
+      pe = e; if (pr) return;
+      pr = requestAnimationFrame(() => { pr = 0; bg.style.transform = `translate3d(${-(pe.clientX / innerWidth - .5) * 40}px,${-(pe.clientY / innerHeight - .5) * 40}px,0)`; });
+    }, { passive: true });
   }
 
 }
