@@ -386,7 +386,7 @@ const PORTFOLIO_DATA = {
     ],
     stats: [
       { value: "4", label: "Years of experience" },
-      { value: "0", label: "Projects shipped" },
+      { value: "1", label: "Projects shipped" },
       { value: "0", label: "Open-source packages" }
     ]
   },
@@ -413,7 +413,25 @@ const PORTFOLIO_DATA = {
      banner: one solid color + a short label shown on the card preview.
      Add "image": "path.jpg" to a project to use a screenshot instead of the banner. */
   projectCategories: ["All", "Web Apps", "UI/Design", "Open Source"],
-  projects: [],   // Empty for now. Copy the example below into this array to add a project.
+  projects: [
+    {
+      title: "NovaCut — AI Video Editor",
+      category: "Web Apps",
+      summary: "Free, privacy-first CapCut-style browser video editor owned by Nova Ltd. with 30 2D/3D transitions and BYOK AI copilot.",
+      tech: ["HTML5 Canvas", "JavaScript", "Tailwind CSS", "Web Audio API", "BYOK AI"],
+      banner: { color: "#2563eb", label: "NovaCut" },
+      live: "https://krish1k28.github.io/NovaCut/",
+      github: "",
+      problem: "Creators and developers often need fast video edits, transitions, and AI assistance without paying for subscriptions or uploading private footage to cloud servers.",
+      solution: "Built a single-file, 100% client-side video editor powered by HTML5 Canvas, Web Audio API, and MediaRecorder, paired with a Bring-Your-Own-Key (Gemini, ChatGPT, Claude) AI copilot that edits the timeline directly.",
+      features: [
+        "Multi-track timeline with drag-and-drop clips, edge trimming, split, and auto-expanding duration",
+        "30 CapCut-style 2D and 3D transitions, 12 color filters, 10 real-time canvas effects, and 48 stickers",
+        "20 synthesized Web Audio music beds and SFX plus voiceover recording and .webm video export",
+        "BYOK AI Video Copilot supporting Gemini, OpenAI, Claude, and a built-in free local AI mode"
+      ]
+    }
+  ],
   projectsEmpty: { title: "No projects yet", text: "I'm between projects right now. New Roblox games and tools will appear here when they're ready." },
   /* Example:
     {
